@@ -1,0 +1,26 @@
+workflows:
+  ios-build:
+    name: Schet - iPhone and Apple Watch
+    instance_type: mac_mini_m2
+    max_build_duration: 40
+    environment:
+      xcode: latest
+    scripts:
+      - name: Generate project
+        script: |
+          set -e
+          mkdir -p build
+          xcodebuild -version
+          xcodebuild -showsdks
+          brew install xcodegen
+          xcodegen generate
+      - name: Build device apps and verify payloads
+        script: bash tools/package.sh
+      - name: iPhone simulator tests and screenshots
+        script: bash tools/screens.sh iOS
+      - name: Watch simulator screenshots
+        script: bash tools/screens.sh watchOS
+    artifacts:
+      - build/*.ipa
+      - build/*.log
+      - build/*.zip
