@@ -35,7 +35,11 @@ for theme in 0 1 2 3 4; do
   for screen in "${screens[@]}"; do
     xcrun simctl launch --terminate-running-process "$id" "$bundle" -demoScreen "$screen" -themeID "$theme"
     sleep 4
-    xcrun simctl io "$id" screenshot "$out/shots/${platform}_${theme}_${screen}.png"
+    png="$out/shots/${platform}_${theme}_${screen}.png"
+    if ! xcrun simctl io "$id" screenshot --display=1 "$png"; then
+      xcrun simctl io "$id" screenshot "$png"
+    fi
+    test -s "$png"
   done
 done
 (cd "$out" && zip -qr "../${platform}.zip" shots)
