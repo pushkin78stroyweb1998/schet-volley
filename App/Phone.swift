@@ -44,7 +44,10 @@ struct Connection: View {
 }
 struct Setup: View {
   @EnvironmentObject var s: Store
-  @State private var names = ["Мы", "Соперник"], colors = [-1, -1], first = 0, format = 0
+  @State private var names = ["Мы", "Соперник"]
+  @State private var colors = [-1, -1]
+  @State private var first = 0
+  @State private var format = 0
   @State private var custom = Rules(kind: "Своё")
   @AppStorage("autoSwap") var autoSwap = true
   var rules: Rules { format == 0 ? Rules() : (format == 1 ? .beach : custom) }

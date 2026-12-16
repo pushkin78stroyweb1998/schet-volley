@@ -4,7 +4,9 @@ struct Game: View {
   @EnvironmentObject var s: Store
   let m: Match
   var b: Board { m.board }
-  @State private var stop = false, stats = false, timeouts = false
+  @State private var stop = false
+  @State private var stats = false
+  @State private var timeouts = false
   @AppStorage("voice") var voice = false
   var body: some View {
     VStack(spacing: 10) {

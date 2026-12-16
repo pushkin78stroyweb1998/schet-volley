@@ -36,7 +36,9 @@ struct WristGame: View {
   @EnvironmentObject var s: Store
   let m: Match
   var b: Board { m.board }
-  @State private var menu = false, confirm = false, crownUndo = false
+  @State private var menu = false
+  @State private var confirm = false
+  @State private var crownUndo = false
   @State private var crown = 0.0
   @AppStorage("crownEnabled") var enabled = true
   var body: some View {

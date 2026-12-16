@@ -127,7 +127,9 @@ struct Summary: View {
 }
 struct WorkoutExport: View {
   let m: Match
-  @State private var status = "", busy = false, confirm = false
+  @State private var status = ""
+  @State private var busy = false
+  @State private var confirm = false
   var key: String { "workout." + m.id.uuidString }
   var body: some View {
     VStack {
