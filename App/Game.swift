@@ -6,6 +6,8 @@ struct Game: View {
   var b: Board { m.board }
   @State private var stop = false
   @State private var stats = false
+  @State private var remotePanel = false
+  @StateObject private var remote = CourtRemote()
   @State private var timeouts = false
   @AppStorage("voice") var voice = false
   var body: some View {
@@ -54,6 +56,7 @@ struct Game: View {
         }.disabled(b.total == [0, 0])
         Button("Тайм-аут") { timeouts = true }.disabled(b.end != nil || b.switchDue)
         Menu {
+          Button("Пульт Wi-Fi") { remotePanel = true }
           Button("Статистика") { stats = true }
           Button("Сменить стороны") { s.perform(.swap) }
           Button("Подача: \(m.names[1-b.server])") { s.perform(.service(1 - b.server)) }
@@ -64,8 +67,12 @@ struct Game: View {
         }
       }.buttonStyle(.bordered).controlSize(.large).font(.subheadline.bold()).lineLimit(1)
         .minimumScaleFactor(0.65)
-      Connection()
+      if remote.running {
+        Button("Пульт Wi-Fi · настройки") { remotePanel = true }.font(.footnote)
+      } else { Connection() }
     }.padding(12).foregroundStyle(s.palette.fg)
+      .sheet(isPresented: $remotePanel) { RemotePanel(remote: remote) }
+      .onDisappear { remote.stop() }
       .confirmationDialog("Завершить досрочно?", isPresented: $stop, titleVisibility: .visible) {
         Button("Завершить", role: .destructive) { s.perform(.stop) }
       }

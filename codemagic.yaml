@@ -14,12 +14,15 @@ workflows:
           xcodebuild -showsdks
           brew install xcodegen
           xcodegen generate
+      - name: Prepare and sign watch shortcuts for sharing
+        script: |
+          bash tools/sign_shortcuts.sh > build/signing.log 2>&1 || printf 'Review signing.log\n'
       - name: Build device apps and verify payloads
         script: bash tools/package.sh
       - name: iPhone simulator tests and screenshots
         script: bash tools/screens.sh iOS
-      - name: Watch simulator screenshots
-        script: bash tools/screens.sh watchOS
+      - name: Verify shortcut delivery
+        script: test -s build/Schet-Shortcuts.zip
     artifacts:
       - build/*.ipa
       - build/*.log

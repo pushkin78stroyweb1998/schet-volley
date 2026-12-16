@@ -23,6 +23,6 @@ codesign -f -s - "$phone"
 codesign -f -s - --entitlements App/Schet.entitlements "$app"
 codesign -d --entitlements - "$app" 2>&1 | tee build/entitlements.log
 grep -q healthkit build/entitlements.log
-(cd build/full && zip -qry ../Schet-0.1.0-Watch.ipa Payload)
-(cd build/phone && zip -qry ../Schet-0.1.0-iPhone.ipa Payload)
+(cd build/full && zip -qry ../Schet-0.2.0-Watch.ipa Payload)
+(cd build/phone && zip -qry ../Schet-0.2.0-iPhone.ipa Payload)
 shasum -a 256 build/*.ipa

@@ -8,8 +8,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: '5.0'
-    MARKETING_VERSION: '0.1.0'
-    CURRENT_PROJECT_VERSION: '1'
+    MARKETING_VERSION: '0.2.0'
+    CURRENT_PROJECT_VERSION: '2'
     CODE_SIGN_STYLE: Automatic
     GENERATE_INFOPLIST_FILE: YES
     INFOPLIST_KEY_CFBundleDisplayName: Счет
@@ -28,6 +28,7 @@ targets:
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_NSSupportsLiveActivities: YES
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: Команда на ваших часах передаёт очки на этот iPhone по домашней сети Wi-Fi. Пульт включается вручную в меню матча.
         INFOPLIST_KEY_NSHealthShareUsageDescription: Для показа среднего пульса и активных калорий за время матча.
         INFOPLIST_KEY_NSHealthUpdateUsageDescription: Для сохранения матча как тренировки по волейболу по вашему запросу.
     entitlements:
