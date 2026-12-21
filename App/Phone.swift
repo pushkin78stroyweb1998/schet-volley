@@ -1,7 +1,12 @@
 import SwiftUI
 
 @main struct Phone: App {
-  @StateObject private var s = Store()
+  @StateObject private var s: Store
+  init() {
+    let delivery = ScoreDelivery.shared
+    delivery.install()
+    _s = StateObject(wrappedValue: delivery.store)
+  }
   @Environment(\.scenePhase) private var phase
   var body: some Scene {
     WindowGroup {
@@ -50,6 +55,7 @@ struct Setup: View {
   @State private var format = 0
   @State private var custom = Rules(kind: "Своё")
   @AppStorage("autoSwap") var autoSwap = true
+  @AppStorage("rallyEnabled") var rallyEnabled = false
   var rules: Rules { format == 0 ? Rules() : (format == 1 ? .beach : custom) }
   var clean: [String] {
     names.map { String($0.trimmingCharacters(in: .whitespacesAndNewlines).prefix(28)) }
@@ -91,6 +97,15 @@ struct Setup: View {
           }
           if same { Text("Выберите разные цвета").foregroundStyle(.red) }
         }.listRowBackground(s.palette.card)
+        Section {
+          Toggle(isOn: $rallyEnabled) {
+            Label("Пульт на часах", systemImage: "bell.badge")
+          }
+          if rallyEnabled {
+            Text("Разрешите уведомления и заблокируйте iPhone. Через 8 секунд откройте счёт на часах. «Нам» — первая команда.")
+              .font(.footnote).foregroundStyle(.secondary)
+          }
+        }.listRowBackground(s.palette.card)
         Section("Правила") {
           if format == 2 {
             Stepper("До побед: \(custom.need)", value: $custom.need, in: 1...5)
@@ -115,8 +130,9 @@ struct Setup: View {
         .scrollDismissesKeyboard(.immediately)
         .safeAreaInset(edge: .bottom) {
           Button {
-            s.begin(
-              Match(rules: rules, names: clean, first: first, autoSwap: autoSwap, colors: colors))
+            let match = Match(rules: rules, names: clean, first: first, autoSwap: autoSwap, colors: colors)
+            s.begin(match)
+            if rallyEnabled && s.current?.id == match.id { Task { await s.enableNotices() } }
           } label: {
             Label("Начать матч", systemImage: "play.fill").font(.headline).frame(
               maxWidth: .infinity

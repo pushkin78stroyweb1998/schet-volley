@@ -33,7 +33,7 @@ sleep 6
 mkdir -p "$out/shots"
 for theme in 0 1 2 3 4; do
   for screen in "${screens[@]}"; do
-    xcrun simctl launch --terminate-running-process "$id" "$bundle" -demoScreen "$screen" -themeID "$theme"
+    xcrun simctl launch --terminate-running-process "$id" "$bundle" -demoScreen "$screen" -themeID "$theme" -rallyEnabled YES
     sleep 4
     png="$out/shots/${platform}_${theme}_${screen}.png"
     if ! xcrun simctl io "$id" screenshot --display=1 "$png"; then

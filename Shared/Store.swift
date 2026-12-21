@@ -28,6 +28,9 @@ import WatchConnectivity
   #if os(iOS)
     let speaker = AVSpeechSynthesizer()
     let live = LiveScore()
+    @Published var noticeSession = UserDefaults.standard.string(forKey: "rallySession") ?? ""
+    @Published var requestingNotice = false
+    var handlingNotice = false
   #endif
   override init() {
     super.init()
@@ -54,6 +57,9 @@ import WatchConnectivity
     }
   }
   func dismissResult() {
+    #if os(iOS)
+      stopNotices()
+    #endif
     closed = current?.id
     UserDefaults.standard.set(closed?.uuidString, forKey: "closed")
   }
@@ -80,7 +86,11 @@ import WatchConnectivity
     guard !locked, next != library else { return }
     if demo.isEmpty {
       do {
-        try JSONEncoder().encode(next).write(to: db, options: .atomic)
+        #if os(iOS)
+          try JSONEncoder().encode(next).write(to: db, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        #else
+          try JSONEncoder().encode(next).write(to: db, options: .atomic)
+        #endif
         problem = ""
       } catch {
         problem = "Не удалось сохранить изменение"
@@ -94,7 +104,12 @@ import WatchConnectivity
         closed = nil
         UserDefaults.standard.removeObject(forKey: "closed")
       }
-      if demo.isEmpty { effects(m, previous: old) }
+      if demo.isEmpty {
+        #if os(iOS)
+          scoreChanged()
+        #endif
+        effects(m, previous: old)
+      }
     }
     refresh()
   }

@@ -14,15 +14,21 @@ workflows:
           xcodebuild -showsdks
           brew install xcodegen
           xcodegen generate
-      - name: Prepare and sign watch shortcuts for sharing
+      - name: Validate legacy shortcut templates without iCloud
         script: |
-          bash tools/sign_shortcuts.sh > build/signing.log 2>&1 || printf 'Review signing.log\n'
+          set -e
+          python3 tools/make_shortcuts.py
+          for src in build/unsigned/*.shortcut; do python3 tools/test_shortcut.py "$src"; done
       - name: Build device apps and verify payloads
         script: bash tools/package.sh
       - name: iPhone simulator tests and screenshots
         script: bash tools/screens.sh iOS
-      - name: Verify shortcut delivery
-        script: test -s build/Schet-Shortcuts.zip
+      - name: Verify phone remote release
+        script: |
+          set -e
+          test -s build/Schet-0.3.0-iPhone.ipa
+          grep -q 'testNotificationEnvelope.*passed' build/iOS.log
+          grep -q 'testPhoneInBag.*passed' build/iOS.log
     artifacts:
       - build/*.ipa
       - build/*.log

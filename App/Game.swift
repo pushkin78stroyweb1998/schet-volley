@@ -7,6 +7,7 @@ struct Game: View {
   @State private var stop = false
   @State private var stats = false
   @State private var remotePanel = false
+  @State private var noticePanel = false
   @StateObject private var remote = CourtRemote()
   @State private var timeouts = false
   @AppStorage("voice") var voice = false
@@ -56,6 +57,7 @@ struct Game: View {
         }.disabled(b.total == [0, 0])
         Button("Тайм-аут") { timeouts = true }.disabled(b.end != nil || b.switchDue)
         Menu {
+          Button("Пульт на часах") { noticePanel = true }
           Button("Пульт Wi-Fi") { remotePanel = true }
           Button("Статистика") { stats = true }
           Button("Сменить стороны") { s.perform(.swap) }
@@ -69,10 +71,27 @@ struct Game: View {
         .minimumScaleFactor(0.65)
       if remote.running {
         Button("Пульт Wi-Fi · настройки") { remotePanel = true }.font(.footnote)
-      } else { Connection() }
+      } else {
+        Button { noticePanel = true } label: {
+          Label(s.requestingNotice ? "Включаем уведомления…" : (s.controlsOn ? "Пульт включён · заблокируйте iPhone" : "Пульт на часах"),
+            systemImage: s.controlsOn ? "bell.badge.fill" : "bell")
+            .font(.footnote.weight(.semibold)).padding(.vertical, 7)
+        }.disabled(s.requestingNotice)
+      }
     }.padding(12).foregroundStyle(s.palette.fg)
       .sheet(isPresented: $remotePanel) { RemotePanel(remote: remote) }
       .onDisappear { remote.stop() }
+      .confirmationDialog("Пульт на часах", isPresented: $noticePanel, titleVisibility: .visible) {
+        Button(s.controlsOn ? "Отправить ещё раз" : "Включить уведомления") {
+          Task { await s.enableNotices() }
+        }
+        if s.controlsOn {
+          Button("Выключить до конца матча", role: .destructive) { s.stopNotices() }
+        }
+        Button("Закрыть", role: .cancel) {}
+      } message: {
+        Text("Заблокируйте iPhone в течение 8 секунд. На часах раскройте уведомление. «Нам» — первая команда, даже после смены сторон.")
+      }
       .confirmationDialog("Завершить досрочно?", isPresented: $stop, titleVisibility: .visible) {
         Button("Завершить", role: .destructive) { s.perform(.stop) }
       }
